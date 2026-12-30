@@ -33,8 +33,13 @@ def lib_fixup_vendor_suffix(lib: str, partition: str, *args, **kwargs):
     return f'{lib}-{partition}' if partition == 'vendor' else None
 
 
+def lib_fixup_audiofoundation(lib: str, partition: str, *args, **kwargs):
+    return f'{lib}_system' if partition == 'system_ext' else None
+
+
 lib_fixups: lib_fixups_user_type = {
     **lib_fixups,
+    'libaudiofoundation': lib_fixup_audiofoundation,
     (
         'vendor.qti.hardware.qccsyshal@1.0',
         'vendor.qti.hardware.qccsyshal@1.1',
@@ -50,8 +55,13 @@ lib_fixups: lib_fixups_user_type = {
 blob_fixups: blob_fixups_user_type = {
     'system/framework/WfdCommon.jar': blob_fixup()
         .apktool_patch('blob-patches/WfdCommon.patch'),
+    (
+        'system_ext/lib64/lib-imsvideocodec.so',
+        'system_ext/lib64/libwfdmmsrc_system.so',
+    ): blob_fixup()
+        .add_needed('libgui_shim.so'),
     'system_ext/lib64/libwfdservice.so': blob_fixup()
-        .replace_needed('android.media.audio.common.types-V4-cpp.so', 'android.media.audio.common.types-V5-cpp.so'),
+        .replace_needed('android.media.audio.common.types-V4-cpp.so', 'android.media.audio.common.types-V6-cpp.so'),
     'system_ext/lib64/vendor.qti.hardware.qccsyshal@1.2-halimpl.so': blob_fixup()
         .replace_needed('libprotobuf-cpp-full.so', 'libprotobuf-cpp-full-21.7.so'),
     'odm/lib64/libmt@1.3.so': blob_fixup()
